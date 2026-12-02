@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Atom | Face Detection System</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="#" class="logo">
+                <span class="logo-icon">A</span>
+                <span>FACE<span class="logo-accent">DETECT</span></span>
+            </a>
+
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                System Ready
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            
+
+            <h1>
+                Face Detection.<br>
+                <span>Made Simple.</span>
+            </h1>
+
+            <p>
+                Upload an image or use your camera to detect faces
+                and view detailed detection results.
+            </p>
+
+        </section>
+
+
+        <!-- DETECTION WORKSPACE -->
+        <section class="workspace">
+
+            <!-- INPUT PANEL -->
+            <div class="panel input-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <span class="panel-label">01 / INPUT</span>
+                        <h2>Choose an Image</h2>
+                        <p>Select an image or capture one using your camera.</p>
+                    </div>
+                </div>
+
+
+                <!-- INPUT TABS -->
+                <div class="input-tabs">
+
+                    <button class="input-tab active" id="uploadTab" type="button">
+                        Upload Image
+                    </button>
+
+                    <button class="input-tab" id="cameraTab" type="button">
+                        Camera
+                    </button>
+
+                </div>
+
+
+                <!-- UPLOAD SECTION -->
+                <div id="uploadSection">
+
+                    <label for="imageInput" class="upload-area" id="uploadArea">
+
+                        <div class="upload-placeholder" id="uploadPlaceholder">
+
+                            <div class="upload-icon">
+                                <span>↑</span>
+                            </div>
+
+                            <h3>Drop your image here</h3>
+
+                            <p>or click to browse your files</p>
+
+                            <span class="file-info">
+                                JPG, JPEG or PNG · Maximum 10MB
+                            </span>
+
+                        </div>
+
+                        <img
+                            id="previewImage"
+                            class="preview-image hidden"
+                            alt="Selected image preview"
+                        >
+
+                    </label>
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept="image/png,image/jpeg,image/jpg"
+                        hidden
+                    >
+
+                    <div class="image-actions hidden" id="imageActions">
+
+                        <div class="selected-file">
+                            <span class="file-check">✓</span>
+
+                            <div>
+                                <strong>Image selected</strong>
+                                <span>Ready for detection</span>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="change-image-btn"
+                            id="changeImage"
+                        >
+                            Change Image
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CAMERA SECTION -->
+                <div id="cameraSection" class="hidden">
+
+                    <div class="camera-container">
+
+                        <video
+                            id="cameraVideo"
+                            autoplay
+                            playsinline
+                            class="camera-video"
+                        ></video>
+
+                           <canvas id="cameraCanvas" hidden></canvas>
+
+
+                        <div class="camera-placeholder" id="cameraPlaceholder">
+                            <div class="camera-icon">◎</div>
+                            <h3>Camera is not active</h3>
+                            <p>Start your camera to capture an image.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="camera-actions">
+
+                        <button
+                            type="button"
+                            class="camera-start-btn"
+                            id="startCamera"
+                        >
+                            Start Camera
+                        </button>
+
+                        <button
+                            type="button"
+                            class="capture-btn"
+                            id="captureImage"
+                            disabled
+                        >
+                            Capture Image
+                        </button>
+
+                        <button
+                            type="button"
+                            class="change-image-btn hidden"
+                            id="retakeImage"
+                        >
+                            Retake
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DETECTION BUTTON -->
+                <button
+                    type="button"
+                    class="detect-btn"
+                    id="detectBtn"
+                    disabled
+                >
+                    <span>Detect Faces</span>
+                    <span class="button-arrow">→</span>
+                </button>
+
+                <p id="message" class="message"></p>
+
+            </div>
+
+
+            <!-- RESULTS PANEL -->
+            <div class="panel results-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <span class="panel-label">02 / ANALYSIS</span>
+                        <h2>Detection Results</h2>
+                        <p>View the processed image and detection details.</p>
+                    </div>
+
+                    <span class="result-status" id="resultStatus">
+                        WAITING
+                    </span>
+                </div>
+
+
+                <!-- EMPTY RESULTS -->
+                <div class="empty-state" id="emptyState">
+
+                    <div class="empty-graphic">
+                        <div class="scan-circle">
+                            <span>◎</span>
+                        </div>
+                    </div>
+
+                    <h3>Awaiting Image</h3>
+
+                    <p>
+                        Your detection results will appear here
+                        once an image has been processed.
+                    </p>
+
+                </div>
+
+
+                <!-- ACTUAL RESULTS -->
+                <div id="results" class="hidden">
+
+                    <div class="result-image-container">
+                        <img
+                            id="resultImage"
+                            alt="Processed face detection image"
+                        >
+                    </div>
+
+                    <div class="result-summary">
+
+                        <div class="summary-item">
+                            <span class="summary-label">TOTAL DETECTED</span>
+                            <strong id="faceCount">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span class="summary-label">STATUS</span>
+                            <strong class="detection-complete">
+                                COMPLETE
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="detection-details">
+
+                        <div class="details-heading">
+                            <h3>Detection Details</h3>
+                            <span id="detectionTotal">0 results</span>
+                        </div>
+
+                        <div id="detectionList" class="detection-list"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <div class="footer-line"></div>
+
+        <p>
+            FACE DETECTION SYSTEM
+            <span>·</span>
+            DEVELOPED BY <strong>Atom</strong>
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>
