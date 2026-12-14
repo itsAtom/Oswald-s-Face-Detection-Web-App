@@ -1,4 +1,5 @@
 
+
 const API_URL = "https://oswald-face-detection-api.onrender.com";
 
 // INPUT ELEMENTS
