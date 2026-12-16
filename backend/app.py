@@ -1,12 +1,21 @@
 
 import os
-import base64
 
+# Limit CPU thread usage
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+
+import base64
 import cv2
 import numpy as np
+import torch
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from ultralytics import YOLO
+
+torch.set_num_threads(1)
+cv2.setNumThreads(1)
 
 app = Flask(__name__)
 CORS(app)
@@ -28,7 +37,10 @@ def home():
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "healthy", "model_loaded": True})
+    return jsonify({
+        "status": "healthy",
+        "model_loaded": True
+    })
 
 
 @app.route("/predict", methods=["POST"])
@@ -51,12 +63,31 @@ def predict():
         if image is None:
             return jsonify({"error": "Invalid image file"}), 400
 
-        # Run YOLO detection
-        results = model.predict(
-            source=image,
-            conf=0.25,
-            verbose=False
-        )
+        # Resize large images to reduce memory usage
+        height, width = image.shape[:2]
+        max_dimension = 640
+
+        if max(height, width) > max_dimension:
+            scale = max_dimension / max(height, width)
+
+            image = cv2.resize(
+                image,
+                (
+                    max(1, int(width * scale)),
+                    max(1, int(height * scale))
+                ),
+                interpolation=cv2.INTER_AREA
+            )
+
+        # Run optimised YOLO detection
+        with torch.inference_mode():
+            results = model.predict(
+                source=image,
+                conf=0.25,
+                imgsz=320,
+                device="cpu",
+                verbose=False
+            )
 
         result = results[0]
 
@@ -73,14 +104,20 @@ def predict():
                 "box": [round(value, 2) for value in coordinates]
             })
 
-        # Draw bounding boxes on the image
+        # Draw bounding boxes
         annotated_image = result.plot()
 
         # Convert annotated image to Base64
-        success, buffer = cv2.imencode(".jpg", annotated_image)
+        success, buffer = cv2.imencode(
+            ".jpg",
+            annotated_image,
+            [cv2.IMWRITE_JPEG_QUALITY, 80]
+        )
 
         if not success:
-            return jsonify({"error": "Could not process image"}), 500
+            return jsonify({
+                "error": "Could not process image"
+            }), 500
 
         encoded_image = base64.b64encode(
             buffer
@@ -99,8 +136,14 @@ def predict():
 
 @app.errorhandler(413)
 def file_too_large(error):
-    return jsonify({"error": "Image must not exceed 10MB"}), 413
+    return jsonify({
+        "error": "Image must not exceed 10MB"
+    }), 413
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=False
+    )
